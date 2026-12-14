@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>false</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>WireTypePainter</AssemblyName>
+    <RootNamespace>WireTypePainter</RootNamespace>
+    <Product>Wire Type Painter</Product>
+    <AssemblyTitle>Wire Type Painter</AssemblyTitle>
+    <Description>Цвет штатных проводов Grasshopper по типу данных и текстовые теги.</Description>
+    <TargetExt>.rhp</TargetExt>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Grasshopper2" Version="9.0.26300.9401">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <Compile Include="..\Core\ShapeNumbers.cs" Link="Core\ShapeNumbers.cs" />
+    <Compile Include="..\Core\WireGeometry.cs" Link="Core\WireGeometry.cs" />
+  </ItemGroup>
+
+  <Target Name="SaveVersionedPlugin" AfterTargets="Build">
+    <PropertyGroup>
+      <PluginBin>$(MSBuildProjectDirectory)\..\bin</PluginBin>
+      <Rhino9Archive>$(PluginBin)\archive\rhino9</Rhino9Archive>
+      <ReleaseDir>$(PluginBin)\archive\release</ReleaseDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(Rhino9Archive);$(ReleaseDir)" />
+    <ItemGroup>
+      <OldRhino9Release Include="$(ReleaseDir)\WireTypePainter-*-rhino9.rhp" />
+    </ItemGroup>
+    <Delete Files="@(OldRhino9Release)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(PluginBin)\WireTypePainter.rhp" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(Rhino9Archive)\WireTypePainter-$(Version).rhp" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(ReleaseDir)\WireTypePainter-$(Version)-rhino9.rhp" />
+  </Target>
+</Project>

@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Rhino 8.16 грузит плагины net7.0. net8 — только с Rhino 8.20+. -->
+    <TargetFramework>net7.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>WireTypePainter</AssemblyName>
+    <RootNamespace>WireTypePainter</RootNamespace>
+    <Product>Wire Type Painter</Product>
+    <AssemblyTitle>Wire Type Painter</AssemblyTitle>
+    <Description>Цвет штатных проводов Grasshopper по типу данных и текстовые теги.</Description>
+    <TargetExt>.gha</TargetExt>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);GH2/**</DefaultItemExcludes>
+    <Rhino8Dir Condition="'$(Rhino8Dir)' == ''">C:\Program Files\Rhino 8</Rhino8Dir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="RhinoCommon">
+      <HintPath>$(Rhino8Dir)\System\RhinoCommon.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Grasshopper">
+      <HintPath>$(Rhino8Dir)\Plug-ins\Grasshopper\Grasshopper.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- Транзитивно требуется типами Grasshopper (GH_ISerializable). -->
+    <Reference Include="GH_IO">
+      <HintPath>$(Rhino8Dir)\Plug-ins\Grasshopper\GH_IO.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="SaveVersionedPlugin" AfterTargets="Build">
+    <PropertyGroup>
+      <PluginBin>$(MSBuildProjectDirectory)\bin</PluginBin>
+      <Rhino8Archive>$(PluginBin)\archive\rhino8</Rhino8Archive>
+      <ReleaseDir>$(PluginBin)\archive\release</ReleaseDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(Rhino8Archive);$(ReleaseDir)" />
+    <ItemGroup>
+      <OldRhino8Release Include="$(ReleaseDir)\WireTypePainter-*-rhino8.gha" />
+    </ItemGroup>
+    <Delete Files="@(OldRhino8Release)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(PluginBin)\WireTypePainter.gha" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(Rhino8Archive)\WireTypePainter-$(Version).gha" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(ReleaseDir)\WireTypePainter-$(Version)-rhino8.gha" />
+  </Target>
+
+</Project>
